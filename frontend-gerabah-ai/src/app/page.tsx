@@ -79,6 +79,22 @@ export default function Home() {
   const productDetailDialogRef = useRef<HTMLDialogElement>(null);
   const heroVideoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
 
+  useEffect(() => {
+    const storefront = document.querySelector<HTMLElement>(".storefront");
+    if (!storefront || !("IntersectionObserver" in window)) return;
+
+    storefront.classList.add("has-scroll-reveal");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle("is-revealed", entry.isIntersecting);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+
+    storefront.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, [products]);
+
   function changeHeroSlide(direction: -1 | 1) {
     setActiveHeroSlide((current) => (current + direction + heroSlides.length) % heroSlides.length);
   }
@@ -235,7 +251,7 @@ export default function Home() {
         <div className="hero-index">YOGYAKARTA · INDONESIA</div>
       </section>
 
-      <section className="intro-strip">
+      <section className="intro-strip" data-reveal>
         <div className="intro-origin">
           <p className="intro-label">Bengkel Pak Darno · Kasongan</p>
           <strong className="intro-year">1998</strong>
@@ -252,9 +268,9 @@ export default function Home() {
         <Link className="circle-link" href="/cerita" aria-label="Baca cerita bengkel Pak Darno"><ArrowUpRight size={19} /></Link>
       </section>
 
-      <section className="shipping-policy"><span className="shipping-icon"><PackageCheck size={18} /></span><div><p>Perhatian pengiriman</p><strong>{shippingPolicy}</strong></div><span className="shipping-location">Bengkel Kasongan · Yogyakarta</span></section>
+      <section className="shipping-policy" data-reveal><span className="shipping-icon"><PackageCheck size={18} /></span><div><p>Perhatian pengiriman</p><strong>{shippingPolicy}</strong></div><span className="shipping-location">Bengkel Kasongan · Yogyakarta</span></section>
 
-      <section className="chat-helper" id="tanya">
+      <section className="chat-helper" id="tanya" data-reveal>
         <div className="chat-helper-copy">
           <p className="eyebrow">Tanya cepat lewat WhatsApp</p>
           <strong>Bot bengkel menjawab dari data katalog dan jadwal produksi yang sama dengan dashboard Pak Darno.</strong>
@@ -269,7 +285,7 @@ export default function Home() {
       </section>
 
       <section className="catalog-section" id="koleksi">
-        <div className="section-heading">
+        <div className="section-heading" data-reveal>
           <div><p className="eyebrow">Pilihan bengkel</p><h2>Benda dengan <em>watak.</em></h2></div>
           <div className="catalog-actions">
             <a className="text-link catalog-all" href={whatsappLink("katalog Gerabah Darno", whatsappNumber)}>Tanya semua koleksi <ArrowUpRight size={15} /></a>
@@ -291,7 +307,12 @@ export default function Home() {
         <div className="product-grid" ref={productGridRef} role="region" aria-label="Koleksi produk" tabIndex={0}>
           {products.map((product, index) => {
             return (
-            <article className="product-item" key={product.id}>
+            <article
+              className="product-item"
+              key={product.id}
+              data-reveal
+              style={{ transitionDelay: `${Math.min(index, 5) * 80}ms` }}
+            >
               <button className="product-visual" type="button" onClick={() => setSelectedProduct(product)} aria-label={`Lihat detail ${product.name}`}>
                 {product.image_url ? (
                   <Image className="product-photo" src={product.image_url} alt={product.name} fill sizes="(max-width: 760px) 100vw, 32vw" />
@@ -358,7 +379,7 @@ export default function Home() {
         )}
       </dialog>
 
-      <section className="custom-band" id="pesan">
+      <section className="custom-band" id="pesan" data-reveal>
         <div className="custom-orbit" aria-hidden="true"><span /><span /><span /></div>
         <div className="custom-copy"><p className="eyebrow">Bentuk dari imajinasi</p><h2>Punya bentuk<br />yang <em>ingin diwujudkan?</em></h2><p>Mulai dari sketsa di kepala. Atur tinggi, siluet, dan warna, lalu biarkan AI menerjemahkannya menjadi pratinjau 3D untuk dibagikan ke bengkel.</p><Link className="button button-light" href="/custom">Mulai desain custom <ArrowRight size={16} /></Link></div>
         <div className="custom-stats"><div><strong>01</strong><span>Rancang bentuk</span></div><div><strong>02</strong><span>Lihat dari segala sisi</span></div><div><strong>03</strong><span>Diskusikan dengan bengkel</span></div></div>
