@@ -2,6 +2,12 @@
 
 Monorepo untuk project **Gerabah AI**, berisi aplikasi backend (Laravel) dan frontend (Next.js).
 
+url landing page : https://gerabahai.marruf.tech/
+url akses dashboard admin : https://gerabahai.marruf.tech/login
+
+    Email    :  pakdarno@gerabah.local
+    Password :  12345676543212345676
+
 ## Struktur
 
 ```
